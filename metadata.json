@@ -1,0 +1,5 @@
+{
+  "name": "Med-Gemini Pro",
+  "description": "Advanced clinical decision support and medical media analysis platform for doctors, nurses, and hospitals. Powered by Google DeepMind's Med-Gemini reasoning.",
+  "requestFramePermissions": ["camera", "microphone"]
+}

@@ -1,0 +1,59 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Medical student profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "specialty": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "LabReport": {
+      "title": "Lab Report",
+      "description": "Analyzed medical images or reports",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "title": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "analysis": { "type": "string" },
+        "type": { "type": "string", "enum": ["xray", "histology", "bloodwork", "other"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "analysis"]
+    },
+    "StudyNote": {
+      "title": "Study Note",
+      "description": "AI-generated or student-written study notes",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "topic": { "type": "string" },
+        "content": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "content"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/labReports/{reportId}": {
+      "schema": "LabReport",
+      "description": "Medical image analyses"
+    },
+    "/studyNotes/{noteId}": {
+      "schema": "StudyNote",
+      "description": "Study materials"
+    }
+  }
+}
