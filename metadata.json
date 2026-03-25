@@ -1,5 +1,5 @@
 {
-  "name": "Med-Gemini Pro",
-  "description": "Advanced clinical decision support and medical media analysis platform for doctors, nurses, and hospitals. Powered by Google DeepMind's Med-Gemini reasoning.",
-  "requestFramePermissions": ["camera", "microphone"]
+  "name": "Med-Gemini: AI Personal Doctor",
+  "description": "A 24/7 AI-powered health monitoring and diagnostic system. Features include symptom checking, medical record analysis, real-time vital tracking, and personalized treatment plans.",
+  "requestFramePermissions": ["camera", "microphone", "geolocation"]
 }

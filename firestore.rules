@@ -9,7 +9,7 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
     function isDocOwner() {
-      return isAuthenticated() && request.auth.uid == resource.data.uid;
+      return isAuthenticated() && (resource == null || request.auth.uid == resource.data.uid);
     }
     function isValidUser(data) {
       return data.keys().hasAll(['uid', 'email']) &&
@@ -28,6 +28,39 @@ service cloud.firestore {
              data.uid is string &&
              data.content is string &&
              data.content.size() < 20000;
+    }
+    function isValidPatient(data) {
+      return data.keys().hasAll(['uid', 'name']) &&
+             data.uid is string &&
+             data.name is string &&
+             data.name.size() < 100;
+    }
+    function isValidAppointment(data) {
+      return data.keys().hasAll(['patientId', 'doctorId', 'date']) &&
+             data.patientId is string &&
+             data.doctorId is string &&
+             data.date is string;
+    }
+    function isValidPrescription(data) {
+      return data.keys().hasAll(['patientId', 'doctorId', 'diagnosis']) &&
+             data.patientId is string &&
+             data.doctorId is string &&
+             data.diagnosis is string;
+    }
+    function isValidVitals(data) {
+      return data.keys().hasAll(['uid', 'timestamp']) &&
+             data.uid is string &&
+             data.uid == request.auth.uid;
+    }
+    function isValidScribeSession(data) {
+      return data.keys().hasAll(['uid', 'patientId', 'transcript']) &&
+             data.uid is string &&
+             data.uid == request.auth.uid;
+    }
+    function isValidHealthRisk(data) {
+      return data.keys().hasAll(['uid', 'riskScore', 'riskLevel']) &&
+             data.uid is string &&
+             data.uid == request.auth.uid;
     }
 
     match /users/{userId} {
@@ -48,6 +81,48 @@ service cloud.firestore {
       allow create: if isAuthenticated() && request.resource.data.uid == request.auth.uid && isValidStudyNote(request.resource.data);
       allow update: if isDocOwner() && isValidStudyNote(request.resource.data);
       allow delete: if isDocOwner();
+    }
+
+    match /patients/{patientId} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && request.resource.data.uid == request.auth.uid && isValidPatient(request.resource.data);
+      allow update: if isDocOwner() && isValidPatient(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+
+    match /appointments/{appointmentId} {
+      allow read: if isAuthenticated() && (request.auth.uid == resource.data.patientId || request.auth.uid == resource.data.doctorId);
+      allow create: if isAuthenticated() && (request.auth.uid == request.resource.data.patientId || request.auth.uid == request.resource.data.doctorId) && isValidAppointment(request.resource.data);
+      allow update: if isAuthenticated() && (request.auth.uid == resource.data.patientId || request.auth.uid == resource.data.doctorId) && isValidAppointment(request.resource.data);
+      allow delete: if isAuthenticated() && (request.auth.uid == resource.data.patientId || request.auth.uid == resource.data.doctorId);
+    }
+
+    match /prescriptions/{prescriptionId} {
+      allow read: if isAuthenticated() && (request.auth.uid == resource.data.patientId || request.auth.uid == resource.data.doctorId);
+      allow create: if isAuthenticated() && (request.auth.uid == request.resource.data.patientId || request.auth.uid == request.resource.data.doctorId) && isValidPrescription(request.resource.data);
+      allow update: if isAuthenticated() && (request.auth.uid == resource.data.patientId || request.auth.uid == resource.data.doctorId) && isValidPrescription(request.resource.data);
+      allow delete: if isAuthenticated() && (request.auth.uid == resource.data.patientId || request.auth.uid == resource.data.doctorId);
+    }
+
+    match /vitals/{vitalId} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && isValidVitals(request.resource.data);
+      allow update: if isDocOwner() && isValidVitals(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+
+    match /scribeSessions/{sessionId} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && isValidScribeSession(request.resource.data);
+      allow update: if isDocOwner() && isValidScribeSession(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+
+    match /healthRisks/{riskId} {
+      allow read: if isAuthenticated() && (resource == null || resource.data.uid == request.auth.uid);
+      allow create: if isAuthenticated() && isValidHealthRisk(request.resource.data);
+      allow update: if isAuthenticated() && (resource.data.uid == request.auth.uid) && isValidHealthRisk(request.resource.data);
+      allow delete: if isAuthenticated() && (resource.data.uid == request.auth.uid);
     }
   }
 }

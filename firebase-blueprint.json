@@ -40,6 +40,90 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "content"]
+    },
+    "Patient": {
+      "title": "Patient",
+      "description": "Patient record",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "age": { "type": "integer" },
+        "gender": { "type": "string" },
+        "bloodGroup": { "type": "string" },
+        "history": { "type": "string" },
+        "contact": { "type": "string" }
+      },
+      "required": ["uid", "name"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Medical appointment",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string" },
+        "doctorId": { "type": "string" },
+        "date": { "type": "string" },
+        "slot": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "cancelled"] },
+        "reason": { "type": "string" }
+      },
+      "required": ["patientId", "doctorId", "date"]
+    },
+    "Prescription": {
+      "title": "Prescription",
+      "description": "E-prescription",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string" },
+        "doctorId": { "type": "string" },
+        "diagnosis": { "type": "string" },
+        "notes": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" }
+      },
+      "required": ["patientId", "doctorId", "diagnosis"]
+    },
+    "Vitals": {
+      "title": "Vitals",
+      "description": "Real-time health metrics",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "heartRate": { "type": "number" },
+        "bloodPressure": { "type": "string" },
+        "spo2": { "type": "number" },
+        "steps": { "type": "number" },
+        "sleepHours": { "type": "number" },
+        "timestamp": { "type": "object" }
+      },
+      "required": ["uid", "timestamp"]
+    },
+    "ScribeSession": {
+      "title": "Scribe Session",
+      "description": "AI-transcribed clinical session",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "patientId": { "type": "string" },
+        "transcript": { "type": "string" },
+        "soapNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "patientId", "transcript"]
+    },
+    "HealthRisk": {
+      "title": "Health Risk",
+      "description": "Predictive health assessment",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "riskScore": { "type": "number" },
+        "riskLevel": { "type": "string" },
+        "factors": { "type": "array", "items": { "type": "string" } },
+        "recommendations": { "type": "array", "items": { "type": "string" } },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "riskScore", "riskLevel"]
     }
   },
   "firestore": {
@@ -54,6 +138,30 @@
     "/studyNotes/{noteId}": {
       "schema": "StudyNote",
       "description": "Study materials"
+    },
+    "/patients/{patientId}": {
+      "schema": "Patient",
+      "description": "Patient records"
+    },
+    "/appointments/{appointmentId}": {
+      "schema": "Appointment",
+      "description": "Medical appointments"
+    },
+    "/prescriptions/{prescriptionId}": {
+      "schema": "Prescription",
+      "description": "E-prescriptions"
+    },
+    "/vitals/{vitalId}": {
+      "schema": "Vitals",
+      "description": "Real-time vitals"
+    },
+    "/scribeSessions/{sessionId}": {
+      "schema": "ScribeSession",
+      "description": "AI-transcribed clinical sessions"
+    },
+    "/healthRisks/{riskId}": {
+      "schema": "HealthRisk",
+      "description": "Predictive health assessments"
     }
   }
 }
